@@ -10,9 +10,22 @@
 		7B440A352E75B5AC004246E7 /* WAOM.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WAOM.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		7B440A6B2E75CA4E004246E7 /* Exceptions for "WAOM" folder in "WAOM" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 7B440A342E75B5AC004246E7 /* WAOM */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		7B440A372E75B5AC004246E7 /* WAOM */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				7B440A6B2E75CA4E004246E7 /* Exceptions for "WAOM" folder in "WAOM" target */,
+			);
 			path = WAOM;
 			sourceTree = "<group>";
 		};
@@ -256,6 +269,8 @@
 				DEVELOPMENT_TEAM = CUNBPSB43U;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = WAOM/Info.plist;
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Use your local network to connect with nearby devices and synchronize your sessions.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -284,6 +299,8 @@
 				DEVELOPMENT_TEAM = CUNBPSB43U;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = WAOM/Info.plist;
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Use your local network to connect with nearby devices and synchronize your sessions.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
