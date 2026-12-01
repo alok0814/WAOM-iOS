@@ -10,3 +10,7 @@ out/
 __pycache__/
 .venv/
 venv/
+.turbo/
+coverage/
+Pods/
+DerivedData/
