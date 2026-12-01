@@ -14,6 +14,7 @@ struct ChordMessage: Codable {
 class ConnectivityManager: NSObject, ObservableObject, MCSessionDelegate, MCNearbyServiceAdvertiserDelegate, MCNearbyServiceBrowserDelegate {
     
     @Published var appState: AppState = .home
+    @Published var myNoteName: String = ""
     
     private let audioManager = AudioManager()
     private let chords: [String: [String]] = [
@@ -33,8 +34,6 @@ class ConnectivityManager: NSObject, ObservableObject, MCSessionDelegate, MCNear
         session = MCSession(peer: myPeerID, securityIdentity: nil, encryptionPreference: .required)
         session.delegate = self
     }
-    
-    // MARK: - Public Methods
     
     func startHosting() {
         serviceAdvertiser = MCNearbyServiceAdvertiser(peer: myPeerID, discoveryInfo: nil, serviceType: serviceType)
@@ -74,22 +73,38 @@ class ConnectivityManager: NSObject, ObservableObject, MCSessionDelegate, MCNear
         }
     }
     
+    func toggleSound(type: SoundType, isOn: Bool) {
+        if isOn {
+            switch type {
+            case .breathing:
+                audioManager.startBreathingCycle()
+            case .heartbeat:
+                audioManager.playSound(type: .heartbeat, fileName: "heartbeat.mp3")
+            case .chord:
+                return
+            }
+        } else {
+            audioManager.stopSound(type: type)
+        }
+    }
+    
     private func playChord(name: String) {
         if name == "STOP" {
             audioManager.stopAllSounds()
+            myNoteName = ""
             return
         }
-        audioManager.stopAllSounds()
+        audioManager.stopSound(type: .chord)
         guard let notes = chords[name] else { return }
         let allPeers = ([myPeerID] + session.connectedPeers).sorted { $0.hash < $1.hash }
         if let myIndex = allPeers.firstIndex(of: myPeerID) {
             let noteToPlay = notes[myIndex % notes.count]
-            audioManager.playSound(named: noteToPlay)
+            self.myNoteName = noteToPlay.replacingOccurrences(of: ".wav", with: "").replacingOccurrences(of: "4", with: "")
+            audioManager.playSound(type: .chord, fileName: noteToPlay)
         }
     }
     
-    // MARK: - MCSessionDelegate Methods
-    
+    // MARK: - Delegate Methods
     func session(_ session: MCSession, peer peerID: MCPeerID, didChange state: MCSessionState) {
         DispatchQueue.main.async {
             switch state {
@@ -117,38 +132,14 @@ class ConnectivityManager: NSObject, ObservableObject, MCSessionDelegate, MCNear
         } catch {}
     }
     
-    // ▼▼▼ 以下、空ですが必須のメソッド群 ▼▼▼
+    func session(_ session: MCSession, didReceive stream: InputStream, withName streamName: String, fromPeer peerID: MCPeerID) {}
+    func session(_ session: MCSession, didStartReceivingResourceWithName resourceName: String, fromPeer peerID: MCPeerID, with progress: Progress) {}
     
-    func session(_ session: MCSession, didReceive stream: InputStream, withName streamName: String, fromPeer peerID: MCPeerID) {
-        // このアプリでは使用しない
-    }
+    // ▼▼▼ この一行が完全に抜け落ちていました ▼▼▼
+    func session(_ session: MCSession, didFinishReceivingResourceWithName resourceName: String, fromPeer peerID: MCPeerID, at localURL: URL?, withError error: Error?) {}
     
-    func session(_ session: MCSession, didStartReceivingResourceWithName resourceName: String, fromPeer peerID: MCPeerID, with progress: Progress) {
-        // このアプリでは使用しない
-    }
-    
-    func session(_ session: MCSession, didFinishReceivingResourceWithName resourceName: String, fromPeer peerID: MCPeerID, at localURL: URL?, withError error: Error?) {
-        // このアプリでは使用しない
-    }
-    
-    func session(_ session: MCSession, didReceiveCertificate certificate: [Any]?, fromPeer peerID: MCPeerID, certificateHandler: @escaping (Bool) -> Void) {
-        // すべての証明書を信頼する
-        certificateHandler(true)
-    }
-    
-    // MARK: - MCNearbyServiceAdvertiserDelegate Methods
-    
-    func advertiser(_ advertiser: MCNearbyServiceAdvertiser, didReceiveInvitationFromPeer peerID: MCPeerID, withContext context: Data?, invitationHandler: @escaping (Bool, MCSession?) -> Void) {
-        invitationHandler(true, self.session)
-    }
-    
-    // MARK: - MCNearbyServiceBrowserDelegate Methods
-    
-    func browser(_ browser: MCNearbyServiceBrowser, foundPeer peerID: MCPeerID, withDiscoveryInfo info: [String : String]?) {
-        browser.invitePeer(peerID, to: self.session, withContext: nil, timeout: 10)
-    }
-    
-    func browser(_ browser: MCNearbyServiceBrowser, lostPeer peerID: MCPeerID) {
-        // ピアを見失った時の処理
-    }
+    func session(_ session: MCSession, didReceiveCertificate certificate: [Any]?, fromPeer peerID: MCPeerID, certificateHandler: @escaping (Bool) -> Void) { certificateHandler(true) }
+    func advertiser(_ advertiser: MCNearbyServiceAdvertiser, didReceiveInvitationFromPeer peerID: MCPeerID, withContext context: Data?, invitationHandler: @escaping (Bool, MCSession?) -> Void) { invitationHandler(true, self.session) }
+    func browser(_ browser: MCNearbyServiceBrowser, foundPeer peerID: MCPeerID, withDiscoveryInfo info: [String : String]?) { browser.invitePeer(peerID, to: self.session, withContext: nil, timeout: 10) }
+    func browser(_ browser: MCNearbyServiceBrowser, lostPeer peerID: MCPeerID) {}
 }
